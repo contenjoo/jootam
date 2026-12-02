@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+BQOOQ+jBCzVj0/ZbmSNdlX6B2EGj+f3xPVfxB+6iSg='; style-src 'sha256-XVUAoF3apmA0ZjFxM+knS8I2a6yhPh+HBTrWscV3cYU='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5Xrprs4V/zQ9SA/tcVGUsv+sD7I5PtwaDO0CjbWD1fU='; style-src 'sha256-XVUAoF3apmA0ZjFxM+knS8I2a6yhPh+HBTrWscV3cYU='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>주탐 · 수업용 자료 검색</title>
@@ -191,9 +191,35 @@ guideTabs.forEach((tab, index) => {
   });
 });
 const search=byId('searchForm'), form=byId('sourceForm'), query=byId('query');
-const key='jooquest.tab.v1';
-let previous={};
-try{previous=JSON.parse(sessionStorage.getItem(key)||'{}')||{}}catch{}
+const sitePath = location.pathname.replace(/\/(?:index\.html)?$/, '') || '/';
+let key = 'jootam.tab.v2:' + sitePath;
+const legacyKey = 'jooquest.tab.v1';
+let lastSaved = null;
+let previous = {};
+try {
+  lastSaved = sessionStorage.getItem(key);
+  // The original public site owns its old records. On a self-hosted fork the
+  // first copy opened after upgrading claims that tab's unscoped v1 records.
+  const canImport = location.hostname !== 'contenjoo.github.io' || sitePath === '/jootam';
+  if (lastSaved === null && canImport) {
+    const legacy = sessionStorage.getItem(legacyKey);
+    if (legacy !== null) {
+      const owner = sessionStorage.getItem(legacyKey + '.owner');
+      if (owner === null || owner === sitePath) {
+        lastSaved = legacy;
+        sessionStorage.setItem(legacyKey + '.owner', sitePath);
+        try {
+          sessionStorage.setItem(key, legacy);
+        } catch {
+          // If two copies exceed the quota, keep saving to this project's claimed slot.
+          key = legacyKey;
+        }
+        if (key !== legacyKey) sessionStorage.removeItem(legacyKey);
+      }
+    }
+  }
+} catch { /* A full or unavailable store must not prevent the tab from opening. */ }
+try { previous = JSON.parse(lastSaved ?? '{}') || {}; } catch {}
 let entries=Array.isArray(previous.entries)?previous.entries.filter(e=>e&&['title','url','author','quote','date'].every(k=>typeof e[k]==='string')&&webURL(e.url)):[];
 query.value=previous.query||'';
 const govOnly=byId('govOnly');
@@ -216,11 +242,26 @@ fillSourceForm(previous.draft);
 const notes=byId('notes');
 notes.open=previous.notesOpen ?? (entries.length>0 || names.some(n=>form.elements[n].value));
 notes.addEventListener('toggle',persist);
-function persist(){
- const draft = readSourceForm();
- try{sessionStorage.setItem(key,JSON.stringify({entries,draft,editingIndex,addDraft,notesOpen:notes.open,query:query.value,scope:govOnly.checked?'gov':'web'}));return true}
- catch{return false}
+function persist() {
+  const draft = readSourceForm();
+  const snapshot = JSON.stringify({entries, draft, editingIndex, addDraft, notesOpen: notes.open,
+    query: query.value, scope: govOnly.checked ? 'gov' : 'web'});
+  try {
+    sessionStorage.setItem(key, snapshot);
+    lastSaved = snapshot;
+    return true;
+  } catch {
+    return false;
+  }
 }
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  // A newer visit in this tab may have saved records while this document was cached.
+  try {
+    const latest = sessionStorage.getItem(key);
+    if (latest !== null && latest !== lastSaved) location.reload();
+  } catch { /* Keep the in-memory draft when storage is unavailable. */ }
+});
 function webURL(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u:null}catch{return null}}
 search.addEventListener('change',persist);
 query.addEventListener('input',()=>{query.setCustomValidity('');persist()});
@@ -228,7 +269,9 @@ search.addEventListener('submit',event=>{
  event.preventDefault();const term=query.value.trim();
  if(!term){query.setCustomValidity('검색어를 입력해 주세요.');query.reportValidity();return}
  // DuckDuckGo shortcuts can navigate straight to a different search service.
- const tokens=term.normalize('NFKC').split(/\s+/u);
+ // Translate standalone factorial notation before checking search shortcuts.
+ const searchText = term.replace(/(^|\s)([0-9]+)!(?=\s|$)/gu, '$1$2 팩토리얼');
+ const tokens = searchText.normalize('NFKC').split(/\s+/u);
  if(term.startsWith('\\') || tokens.some(token=>/^![\p{L}\p{N}]/u.test(token) || /^[a-z0-9_-]+!$/i.test(token))){
   query.setCustomValidity('학생용 검색에서는 바로가기 명령을 쓸 수 없습니다. 검색어만 입력해 주세요.');
   query.reportValidity();
@@ -236,7 +279,9 @@ search.addEventListener('submit',event=>{
  }
  const target=new URL('https://safe-noai.duckduckgo.com/');
  target.searchParams.set('kp','1');
- target.searchParams.set('q',govOnly.checked?term+' site:go.kr':term);
+ const hasGovernmentScope = tokens.some(token => token.toLowerCase() === 'site:go.kr');
+ const addGovernmentScope = govOnly.checked && !hasGovernmentScope;
+ target.searchParams.set('q', addGovernmentScope ? searchText + ' site:go.kr' : searchText);
  persist();location.assign(target.href);
 });
 form.addEventListener('input',event=>{event.target.setCustomValidity('');persist()});
