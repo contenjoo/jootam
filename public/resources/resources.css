@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  --ink: #192b25;
+  --green: #146047;
+  --muted: #53675e;
+  --line: #d6dfd9;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font: 16px/1.55 "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+main { width: min(calc(100% - 40px), 620px); margin: clamp(48px, 12vh, 112px) auto 64px; }
+a { color: var(--green); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+h1 {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 0; font-size: clamp(39px, 7vw, 54px);
+  line-height: 1.15; font-weight: 850; letter-spacing: -.075em;
+}
+.mark { position: relative; width: .84em; height: .84em; border: .16em solid var(--green); border-radius: 50%; }
+.mark::after { content: ""; position: absolute; width: .42em; height: .15em; background: var(--green); border-radius: 2px; right: -.24em; bottom: -.10em; transform: rotate(45deg); }
+.section-nav { display: flex; justify-content: center; gap: 16px; margin: 18px auto 24px; }
+.section-nav a { min-height: 44px; padding: 10px 8px; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; }
+.section-nav a[aria-current="page"] { border-color: var(--green); color: var(--green); font-weight: 700; }
+.section-nav a:hover, .resource-title:hover { text-decoration: underline; }
+input, button { color: inherit; font: inherit; }
+.searchline { display: flex; align-items: center; gap: 8px; padding: 6px; border: 1.5px solid #80998c; border-radius: 17px; }
+.searchline:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px #d2e6da; }
+.searchline input { width: 0; min-width: 0; flex: 1; min-height: 48px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; outline: none; font-size: 18px; }
+.searchline input::placeholder { color: #65746b; }
+.searchline button { min-height: 46px; padding: 10px 22px; border: 0; border-radius: 11px; background: var(--green); color: white; font-weight: 700; cursor: pointer; }
+.searchline button:hover { background: #0f4e39; }
+#result-count { margin: 26px 0 8px; color: var(--muted); font-size: 14px; }
+#resource-results { list-style: none; margin: 0; padding: 0; }
+#resource-results li { padding: 13px 0; border-top: 1px solid var(--line); }
+#resource-results h2 { margin: 0; font-size: 18px; line-height: 1.4; }
+.resource-title { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+#resource-results p { margin: 0; }
+.resource-license { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+footer { margin-top: 20px; border-top: 1px solid var(--line); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+@media (max-width: 600px) {
+  main { width: min(calc(100% - 32px), 620px); margin: clamp(24px, 8svh, 56px) auto 32px; }
+  .section-nav { margin-block: 12px 18px; }
+  .searchline { gap: 4px; padding: 4px; }
+  .searchline input { padding-inline: 10px; font-size: 16px; }
+  .searchline button { min-height: 48px; padding-inline: 18px; }
+}

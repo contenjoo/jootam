@@ -4,7 +4,7 @@
 
 ## 코드를 바꾸려면
 
-1. 저장소를 포크하고 새 브랜치에서 변경하세요. 화면과 검색 동작은 `public/index.html`에 있습니다.
+1. 저장소를 포크하고 새 브랜치에서 변경하세요. 웹 검색과 조사 기록은 `public/index.html`, 수업 자료 화면과 목록은 `public/resources/`에 있습니다. 자료를 제안할 때는 상업적 이용을 허용하는 원작자의 라이선스와 활동 원문을 함께 알려 주세요.
 2. 인라인 CSS나 JavaScript를 바꿨다면 `python3 scripts/csp.py --write`로 보안 정책 해시를 갱신한 뒤 `python3 scripts/csp.py`로 확인하세요.
 3. 저장소 루트에서 `python3 -m http.server 8000 --bind 127.0.0.1 --directory public`을 실행하고 http://127.0.0.1:8000 에서 바꾼 부분을 확인하세요. 검색을 바꿨다면 두 검색 범위를, 조사 기록을 바꿨다면 출처 담기와 텍스트 파일 저장을 시험해 보세요.
 4. 원본 저장소의 `main`을 대상으로 Pull Request를 열고 무엇을 바꿨는지와 어떻게 확인했는지 적어 주세요.

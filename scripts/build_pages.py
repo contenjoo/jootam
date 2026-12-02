@@ -2,6 +2,7 @@
 import argparse
 import re
 import shutil
+import subprocess
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -15,13 +16,23 @@ if urlsplit(args.base_url).scheme != "https" or not urlsplit(args.base_url).netl
 
 public = Path(__file__).resolve().parents[1] / "public"
 shutil.copytree(public, args.output)
-index = args.output / "index.html"
-html = index.read_text(encoding="utf-8")
-
-# Configure the shared card for the deployed repository, including renamed forks.
+# Use the deployed repository's URL in share previews, including renamed forks.
 base_url = escape(args.base_url.rstrip("/") + "/", quote=True)
-html, count = re.subn(r'(<meta property="og:(?:url|image)" content=")https://[^"]*/', lambda m: m[1] + base_url, html)
-if count != 2:
-    raise SystemExit("Expected og:url and og:image in public/index.html")
+for route in ("", "resources/"):
+    index = args.output / route / "index.html"
+    html = index.read_text(encoding="utf-8")
+    for prop, target in (("url", route), ("image", "jootam-share-v1.png?v=2")):
+        html, count = re.subn(
+            rf'(<meta property="og:{prop}" content=")[^"]+(")',
+            lambda match: match[1] + base_url + target + match[2],
+            html,
+        )
+        if count != 1:
+            raise SystemExit(f"Expected one og:{prop} in {index}")
+    index.write_text(html, encoding="utf-8")
 
-index.write_text(html, encoding="utf-8")
+# Only the reviewed catalogue is passed to Pagefind. No student or external content is indexed.
+subprocess.run(
+    ["node", str(public.parent / "scripts" / "index_resources.mjs"), str(args.output / "resources")],
+    check=True,
+)

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+dvvLy+ekVITnUy2vZdM6QCCOlVJwnOIDvxpWpWh6Ww='; style-src 'sha256-XVUAoF3apmA0ZjFxM+knS8I2a6yhPh+HBTrWscV3cYU='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+dvvLy+ekVITnUy2vZdM6QCCOlVJwnOIDvxpWpWh6Ww='; style-src 'sha256-jknoTER5G5rNVizIyjwnc2gBPKj6KsNA+nAGowv3hJo='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>주탐 · 수업용 자료 검색</title>
@@ -44,14 +44,18 @@ button { border: 0; }
 a { color: var(--green); }
 :focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-main { width: min(100% - 40px, 620px); margin: clamp(64px, 17vh, 164px) auto 48px; }
+main { width: min(100% - 40px, 620px); margin: clamp(48px, 12vh, 112px) auto 48px; }
 h1 {
   display: flex; align-items: center; justify-content: center; gap: 12px;
-  margin: 0 0 42px; font-size: clamp(39px, 7vw, 54px);
+  margin: 0; font-size: clamp(39px, 7vw, 54px);
   line-height: 1.15; font-weight: 850; letter-spacing: -.075em;
 }
 .mark { position: relative; width: .84em; height: .84em; border: .16em solid var(--green); border-radius: 50%; }
 .mark::after { content: ""; position: absolute; width: .42em; height: .15em; background: var(--green); border-radius: 2px; right: -.24em; bottom: -.10em; transform: rotate(45deg); }
+.section-nav { display: flex; justify-content: center; gap: 16px; margin: 18px auto 24px; }
+.section-nav a { min-height: 44px; padding: 10px 8px; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; }
+.section-nav a[aria-current="page"] { border-color: var(--green); color: var(--green); font-weight: 700; }
+.section-nav a:hover { text-decoration: underline; }
 /* The entire label is a touch target. The native checkbox handles Space. */
 .scope { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; min-height: 44px; margin: 0 auto 12px; font-size: 15px; font-weight: 650; }
 .scope-track { box-sizing: border-box; display: inline-flex; align-items: center; width: 46px; height: 26px; padding: 2px; background: var(--muted); border: 1px solid transparent; border-radius: 20px; }
@@ -108,7 +112,7 @@ footer a { display: inline-block; padding: 12px 0; }
     width: min(calc(100% - 32px), 620px);
     margin-block: clamp(24px, 8svh, 64px) 32px;
   }
-  h1 { margin-bottom: 18px; }
+  .section-nav { margin-block: 12px 18px; }
   .scope { min-height: 48px; padding-inline: 8px; margin-bottom: 8px; }
   .searchline { gap: 4px; padding: 4px; }
   .searchline input { min-width: 0; padding-inline: 10px; font-size: 16px; }
@@ -128,6 +132,10 @@ footer a { display: inline-block; padding: 12px 0; }
 <main>
 <section aria-labelledby="title">
 <h1 id="title"><span class="mark" aria-hidden="true"></span>주탐</h1>
+<nav class="section-nav" aria-label="검색 도구">
+  <a href="./" aria-current="page">웹 검색</a>
+  <a href="./resources/">수업 자료</a>
+</nav>
 <form id="searchForm" autocomplete="off">
 <label class="scope">
   <input class="sr" type="checkbox" role="switch" id="govOnly" aria-label="정부기관만 검색" checked>
@@ -156,14 +164,14 @@ footer a { display: inline-block; padding: 12px 0; }
     <p>주탐은 검색어와 검색 결과, 조사 기록을 AI 학습에 사용하지 않습니다.</p>
   </div>
   <div role="tabpanel" id="info-privacy" aria-labelledby="tab-privacy" tabindex="0" hidden>
-    <p>검색을 누르면 검색어가 브라우저에서 DuckDuckGo로 바로 전송됩니다. 이름이나 연락처는 검색어에 넣지 마세요.</p>
+    <p>웹 검색을 누르면 검색어가 브라우저에서 DuckDuckGo로 바로 전송됩니다. 수업 자료 검색어는 기기 안에서만 처리합니다. 이름이나 연락처는 검색어에 넣지 마세요.</p>
     <p>입력한 검색어와 조사 기록은 이 탭에 보관됩니다. 기록을 보관하려면 탭을 닫기 전에 파일로 저장하세요. 공용 기기에서는 사용 후 탭을 닫고, 방문 기록과 내려받은 파일도 확인하세요.</p>
     <p>GitHub Pages는 사이트 보안을 위해 방문자의 IP 주소를 기록하고 보관합니다.</p>
     <a href="https://duckduckgo.com/privacy">DuckDuckGo 개인정보 정책</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보 정책</a>
   </div>
   <div role="tabpanel" id="info-security" aria-labelledby="tab-security" tabindex="0" hidden>
     <p>주탐은 HTTPS로 연결되며, 페이지에서 실행할 수 있는 스크립트를 제한합니다. 조사 기록을 입력하거나 파일로 저장할 때 그 내용을 서버로 보내지 않습니다.</p>
-    <p>검색은 DuckDuckGo의 엄격한 성인 콘텐츠 필터를 사용합니다. 검색 결과에서 연 외부 사이트와 기기에 설치된 브라우저 확장 프로그램에는 각각의 개인정보 정책이 적용됩니다.</p>
+    <p>웹 검색에는 DuckDuckGo의 엄격한 성인 콘텐츠 필터를 적용합니다. 검색 결과에서 연 외부 사이트와 기기에 설치된 브라우저 확장 프로그램에는 각각의 개인정보 정책이 적용됩니다.</p>
   </div>
 </footer>
 <script>

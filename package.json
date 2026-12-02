@@ -1,0 +1,8 @@
+{
+  "name": "jootam",
+  "private": true,
+  "license": "MIT",
+  "devDependencies": {
+    "pagefind": "1.6.0"
+  }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="수업 자료의 제목과 주제어를 검색하고 원문과 이용 조건을 확인하세요.">
+  <title>수업 자료 · 주탐</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="수업 자료 · 주탐">
+  <meta property="og:description" content="상업적 이용이 허용된 오픈소스 수업 활동을 주제어로 찾아보세요.">
+  <meta property="og:url" content="https://contenjoo.github.io/jootam/resources/">
+  <meta property="og:image" content="https://contenjoo.github.io/jootam/jootam-share-v1.png?v=2">
+  <meta property="og:image:alt" content="주탐 · 수업용 자료 검색">
+  <link rel="stylesheet" href="./resources.css">
+  <script type="module" src="./resources.js"></script>
+</head>
+<body>
+  <main>
+    <h1><span class="mark" aria-hidden="true"></span>주탐<span class="sr"> 수업 자료</span></h1>
+    <nav class="section-nav" aria-label="검색 도구">
+      <a href="../">웹 검색</a>
+      <a href="./" aria-current="page">수업 자료</a>
+    </nav>
+
+    <form id="resource-search" role="search" aria-label="수업 자료" autocomplete="off">
+      <label class="sr" for="resource-query">자료 제목이나 주제어</label>
+      <div class="searchline">
+        <input id="resource-query" type="search" placeholder="자료 제목이나 주제어로 찾기" enterkeyhint="search" autocomplete="off" spellcheck="false" maxlength="300">
+        <button type="submit">검색</button>
+      </div>
+    </form>
+
+    <p id="result-count" role="status" aria-live="polite" aria-atomic="true"></p>
+    <noscript><p>수업 자료를 검색하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+    <ul id="resource-results" aria-label="수업 자료 목록"></ul>
+    <footer><a href="./licenses/Pagefind.txt">검색 도구 라이선스</a></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+[
+  {
+    "title": "광선 광학 실험",
+    "description": "거울이나 렌즈를 놓고 광선을 비춰 보세요. 거울을 기울이거나 렌즈를 옮기면서 빛이 지나가는 길을 비교할 수 있습니다.",
+    "keywords": ["과학", "물리", "빛", "광학", "반사", "굴절", "렌즈", "거울", "시뮬레이션", "Ray Optics", "PhyDemo"],
+    "url": "https://phydemo.app/ray-optics/simulator/?ko",
+    "licenseId": "Apache-2.0",
+    "license": "시뮬레이터 코드 · Apache-2.0",
+    "licenseUrl": "https://github.com/ricktu288/ray-optics/blob/361e367480c0d65eb35344e7b4022d163aa22d08/LICENSE"
+  },
+  {
+    "title": "블록 코딩 미로",
+    "description": "앞으로 가기와 방향 바꾸기 블록을 이어 미로를 통과해 보세요. 길이 길어지면 반복 블록으로 같은 움직임을 줄일 수 있습니다.",
+    "keywords": ["정보", "코딩", "프로그래밍", "알고리즘", "블록", "미로", "순서", "반복", "조건", "Blockly Games"],
+    "url": "https://blockly.games/maze?lang=ko",
+    "licenseId": "Apache-2.0",
+    "license": "게임 코드 · Apache-2.0",
+    "licenseUrl": "https://github.com/blockly-games/blockly-games/blob/5d2ff6f39207f7ed31e3d11ba1de277c85efe4c2/LICENSE"
+  },
+  {
+    "title": "이진수 카드",
+    "description": "점이 1개, 2개, 4개씩 그려진 카드를 뒤집어 숫자 5를 만들어 보세요. 어떤 카드를 켜고 끄는지 살펴보면 이진수의 자릿값을 알 수 있습니다. 화면은 영어입니다.",
+    "keywords": ["수학", "정보", "이진수", "이진법", "이진수 카드", "비트", "자릿값", "수 체계", "이진 표현", "Binary Cards", "캔터베리대학교", "CS Field Guide"],
+    "url": "https://www.csfieldguide.org.nz/en/interactives/binary-cards/",
+    "licenseId": "MIT",
+    "license": "활동 도구 코드 · MIT",
+    "licenseUrl": "https://github.com/uccser/cs-field-guide/blob/7e323930cf6f0786b8c2aee2da88f1e526284f4e/LICENCE"
+  }
+]
