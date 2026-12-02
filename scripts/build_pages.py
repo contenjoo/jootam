@@ -1,4 +1,4 @@
-"""Prepare the public site with the sharing URL, host notice and CSP for GitHub Pages."""
+"""Prepare the public site with the sharing URL for GitHub Pages."""
 import argparse
 import re
 import shutil
@@ -14,7 +14,7 @@ if urlsplit(args.base_url).scheme != "https" or not urlsplit(args.base_url).netl
     parser.error("Expected an absolute HTTPS Pages URL")
 
 public = Path(__file__).resolve().parents[1] / "public"
-shutil.copytree(public, args.output, ignore=shutil.ignore_patterns("_headers"))
+shutil.copytree(public, args.output)
 index = args.output / "index.html"
 html = index.read_text(encoding="utf-8")
 
@@ -24,15 +24,4 @@ html, count = re.subn(r'(<meta property="og:(?:url|image)" content=")https://[^"
 if count != 2:
     raise SystemExit("Expected og:url and og:image in public/index.html")
 
-html = html.replace("사이트를 제공하는 Cloudflare는 접속 과정에서 IP 주소 등 연결 정보를 처리할 수 있습니다.",
-                    "GitHub Pages는 사이트 보안을 위해 방문자의 IP 주소를 기록하고 보관합니다.")
-html = html.replace("https://www.cloudflare.com/privacypolicy/",
-                    "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement")
-html = html.replace("Cloudflare 개인정보 정책", "GitHub 개인정보 정책")
-
-# Pages cannot apply a Cloudflare _headers file. Carry supported CSP directives into the HTML.
-headers = (public / "_headers").read_text(encoding="utf-8").splitlines()
-policy = next(line.split(": ", 1)[1] for line in headers if line.strip().startswith("Content-Security-Policy:"))
-directives = [d for d in policy.split("; ") if not d.startswith("frame-ancestors ")]
-tag = '<meta http-equiv="Content-Security-Policy" content="' + escape("; ".join(directives), quote=True) + '">'
-index.write_text(html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + tag, 1), encoding="utf-8")
+index.write_text(html, encoding="utf-8")
