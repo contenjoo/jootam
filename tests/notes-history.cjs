@@ -40,8 +40,8 @@ async function newNotebook(browser, siteUrl) {
   return page;
 }
 
-async function restoreNotebook(page, siteUrl) {
-  // A normal reload would also show the latest records, masking the original bug.
+async function restoreCachedNotebook(page, siteUrl) {
+  // A full reload would discard the unsaved records in the quota test.
   await Promise.all([
     page.waitForEvent('console', message => message.text() === 'history test: restored ' + siteUrl),
     page.goBack({ waitUntil: 'commit' }),
@@ -71,50 +71,61 @@ test('뒤로 가기로 복원한 조사 기록', async t => {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const siteUrl = 'http://127.0.0.1:' + server.address().port + '/';
-    const sourceUrl = siteUrl + 'source';
+    const sameSiteSource = new URL('source', siteUrl);
+    const otherSiteSource = new URL(sameSiteSource);
+    otherSiteSource.hostname = 'localhost';
     browser = await chromium.launch({
       channel: 'chrome',
       ignoreDefaultArgs: ['--disable-back-forward-cache'],
     });
 
-    await t.test('이전 화면에서 출처를 추가해도 더 최근 기록을 보존한다', async () => {
-      const page = await newNotebook(browser, siteUrl);
-      await addSource(page, '첫째 기록', sourceUrl);
-      await openSavedSource(page);
-      // The student reopens Jootam in the same tab using its URL or a bookmark.
-      await page.goto(siteUrl);
-      await addSource(page, '둘째 기록', sourceUrl);
-      await page.goBack({ waitUntil: 'commit' });
-      await page.getByText('테스트용 원문', { exact: true }).waitFor();
-      await restoreNotebook(page, siteUrl);
-      await expectRecords(page, ['첫째 기록', '둘째 기록']);
-      await addSource(page, '셋째 기록', sourceUrl);
-      await expectRecords(page, ['첫째 기록', '둘째 기록', '셋째 기록']);
-      await page.close();
-    });
+    for (const [scope, sourceUrl] of [
+      ['동일 사이트', sameSiteSource.href],
+      ['교차 사이트', otherSiteSource.href],
+    ]) {
+      await t.test(scope + ' 원문에서 뒤로 가도 최신 조사 기록을 보존한다', async () => {
+        const page = await newNotebook(browser, siteUrl);
+        await addSource(page, '첫째 기록', sourceUrl);
+        await openSavedSource(page);
+        // The student reopens Jootam in the same tab using its URL or a bookmark.
+        await page.goto(siteUrl);
+        await addSource(page, '둘째 기록', sourceUrl);
+        await expectRecords(page, ['첫째 기록', '둘째 기록']);
+        await page.goBack({ waitUntil: 'commit' });
+        await page.waitForURL(sourceUrl, { waitUntil: 'commit' });
+        await page.getByText('테스트용 원문', { exact: true }).waitFor();
+        // Chrome may evict the old document after a newer notebook commits changes.
+        await page.goBack({ waitUntil: 'commit' });
+        await page.waitForURL(siteUrl, { waitUntil: 'commit' });
+        await expectRecords(page, ['첫째 기록', '둘째 기록']);
+        await addSource(page, '셋째 기록', sourceUrl);
+        await expectRecords(page, ['첫째 기록', '둘째 기록', '셋째 기록']);
+        await page.close();
+      });
 
-    await t.test('저장 공간 부족으로 메모리에만 있는 출처도 복원한다', async () => {
-      const page = await newNotebook(browser, siteUrl);
-      await addSource(page, '첫째 기록', sourceUrl);
-      // Fail only notebook writes in this document. Other storage and tabs stay independent.
-      await page.evaluate(key => {
-        const original = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (name, value) {
-          if (this === sessionStorage && name === key) throw new DOMException('Quota exceeded', 'QuotaExceededError');
-          return original.call(this, name, value);
-        };
-        window.restoreNotebookWrites = () => { Storage.prototype.setItem = original; };
-      }, storageKey);
-      await addSource(page, '둘째 기록', sourceUrl);
-      await expectRecords(page, ['첫째 기록', '둘째 기록'], ['첫째 기록']);
-      await openSavedSource(page);
-      await restoreNotebook(page, siteUrl);
-      await expectRecords(page, ['첫째 기록', '둘째 기록'], ['첫째 기록']);
-      await page.evaluate(() => window.restoreNotebookWrites());
-      await addSource(page, '셋째 기록', sourceUrl);
-      await expectRecords(page, ['첫째 기록', '둘째 기록', '셋째 기록']);
-      await page.close();
-    });
+      await t.test(scope + ' 원문에서 돌아오면 저장 공간 부족으로 메모리에만 있는 출처도 복원한다', async () => {
+        const page = await newNotebook(browser, siteUrl);
+        await addSource(page, '첫째 기록', sourceUrl);
+        // Fail only notebook writes in this document. Other storage and tabs stay independent.
+        await page.evaluate(key => {
+          const original = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (name, value) {
+            if (this === sessionStorage && name === key) throw new DOMException('Quota exceeded', 'QuotaExceededError');
+            return original.call(this, name, value);
+          };
+          window.restoreNotebookWrites = () => { Storage.prototype.setItem = original; };
+        }, storageKey);
+        await addSource(page, '둘째 기록', sourceUrl);
+        await expectRecords(page, ['첫째 기록', '둘째 기록'], ['첫째 기록']);
+        await openSavedSource(page);
+        await restoreCachedNotebook(page, siteUrl);
+        await expectRecords(page, ['첫째 기록', '둘째 기록'], ['첫째 기록']);
+        await page.evaluate(() => window.restoreNotebookWrites());
+        await addSource(page, '셋째 기록', sourceUrl);
+        await expectRecords(page, ['첫째 기록', '둘째 기록', '셋째 기록']);
+        await page.close();
+      });
+    }
   } finally {
     try {
       await browser?.close();
