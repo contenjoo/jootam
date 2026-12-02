@@ -1,8 +1,10 @@
-# 주탐
+# 주탐 · Jootam
 
-**[주탐 바로 쓰기 · GitHub Pages](https://contenjoo.github.io/jootam/)**
+주탐은 학생이 AI 요약 없이 웹에서 원문을 찾아 읽고, 과제에 쓸 출처와 근거 문장을 기록하는 수업용 검색 페이지입니다. 휴대폰과 PC에서 로그인 없이 쓸 수 있습니다.
 
-학생이 웹에서 원문을 찾아 읽고, 출처와 근거 문장을 기록하는 무료 수업용 검색 페이지입니다. 선생님은 위 링크를 수업방에 공유하세요. 학생은 휴대폰이나 PC에서 로그인 없이 바로 검색할 수 있습니다.
+**[주탐 바로 쓰기](https://contenjoo.github.io/jootam/)** · [릴리스](https://github.com/contenjoo/jootam/releases) · [기여 안내](CONTRIBUTING.md) · [MIT 라이선스](LICENSE)
+
+![정부기관 검색을 켜고 철새 이동 경로를 입력한 주탐 화면](docs/preview.png)
 
 ## 학생용 · 자료를 찾아 기록하기
 
@@ -41,6 +43,10 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 python3 scripts/csp.py --write
 python3 scripts/csp.py
 ```
+
+## 참여하기
+
+수업 중 불편했던 점이나 개선 아이디어는 [이슈](https://github.com/contenjoo/jootam/issues)에 남겨 주세요. 화면, 코드, 사용 설명을 직접 개선하려면 [기여 안내](CONTRIBUTING.md)를 참고하세요.
 
 ## 라이선스
 
